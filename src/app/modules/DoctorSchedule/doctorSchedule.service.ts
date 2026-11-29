@@ -36,6 +36,9 @@ const getMySchedule = async (
 ) => {
     const { limit, page, skip } = paginationHelper.calculatePagination(options);
     const { startDate, endDate, ...filterData } = filters;
+    const doctorData = await prisma.doctor.findUniqueOrThrow({
+        where: { email: user.email }
+    });
 
     const andConditions = [];
 
@@ -81,12 +84,14 @@ const getMySchedule = async (
         });
     }
 
-    const whereConditions: Prisma.DoctorSchedulesWhereInput =
-        andConditions.length > 0 ? { AND: andConditions } : {};
+    const whereConditions: Prisma.DoctorSchedulesWhereInput = {
+        AND: [{ doctorId: doctorData.id }, ...andConditions],
+    };
 
 
     const result = await prisma.doctorSchedules.findMany({
         where: whereConditions,
+        include: { schedule: true },
         skip,
         take: limit,
         orderBy:

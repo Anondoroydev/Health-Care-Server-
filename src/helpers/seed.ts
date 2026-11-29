@@ -38,9 +38,6 @@ const seedSuperAdmin = async () => {
     catch (err) {
         console.error(err);
     }
-    finally {
-        await prisma.$disconnect();
-    }
 };
 
 export default seedSuperAdmin;
