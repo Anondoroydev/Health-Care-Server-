@@ -5,35 +5,33 @@ import prisma from "../shared/prisma";
 
 const seedSuperAdmin = async () => {
     try {
-        const isExistSuperAdmin = await prisma.user.findFirst({
-            where: {
-                role: UserRole.ADMIN
-            }
-        });
+        const superAdminEmail = process.env.SUPER_ADMIN_EMAIL;
+        const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
 
-        if (isExistSuperAdmin) {
-            console.log("Super admin already exists!")
+        if (!superAdminEmail || !superAdminPassword) {
+            console.log("Super admin environment variables are not configured!");
             return;
-        };
+        }
 
-        const hashedPassword = await bcrypt.hash("123456", Number(config.salt_round))
-
-        const superAdminData = await prisma.user.create({
-            data: {
-                email: "admin@gmail.com",
+        const hashedPassword = await bcrypt.hash(superAdminPassword, Number(config.salt_round));
+        const superAdminData = await prisma.user.upsert({
+            where: { email: superAdminEmail },
+            update: {
                 password: hashedPassword,
-                role: UserRole.ADMIN,
-                admin: {
-                    create: {
-                        name: "Admin",
-                        //email: "super@admin.com",
-                        contactNumber: "01234567890"
-                    }
-                }
+                role: UserRole.SUPER_ADMIN,
+                status: "ACTIVE",
+                needPasswordChange: false
+            },
+            create: {
+                email: superAdminEmail,
+                password: hashedPassword,
+                role: UserRole.SUPER_ADMIN,
+                status: "ACTIVE",
+                needPasswordChange: false
             }
         });
 
-        console.log("Super Admin Created Successfully!", superAdminData);
+        console.log("Super admin is synced with environment configuration.", superAdminData.email);
     }
     catch (err) {
         console.error(err);

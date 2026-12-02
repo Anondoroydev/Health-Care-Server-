@@ -51,38 +51,33 @@ const config_1 = __importDefault(require("../config"));
 const prisma_1 = __importDefault(require("../shared/prisma"));
 const seedSuperAdmin = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const isExistSuperAdmin = yield prisma_1.default.user.findFirst({
-            where: {
-                role: client_1.UserRole.ADMIN
-            }
-        });
-        if (isExistSuperAdmin) {
-            console.log("Super admin already exists!");
+        const superAdminEmail = process.env.SUPER_ADMIN_EMAIL;
+        const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+        if (!superAdminEmail || !superAdminPassword) {
+            console.log("Super admin environment variables are not configured!");
             return;
         }
-        ;
-        const hashedPassword = yield bcrypt.hash("123456", Number(config_1.default.salt_round));
-        const superAdminData = yield prisma_1.default.user.create({
-            data: {
-                email: "admin@gmail.com",
+        const hashedPassword = yield bcrypt.hash(superAdminPassword, Number(config_1.default.salt_round));
+        const superAdminData = yield prisma_1.default.user.upsert({
+            where: { email: superAdminEmail },
+            update: {
                 password: hashedPassword,
-                role: client_1.UserRole.ADMIN,
-                admin: {
-                    create: {
-                        name: "Admin",
-                        //email: "super@admin.com",
-                        contactNumber: "01234567890"
-                    }
-                }
+                role: client_1.UserRole.SUPER_ADMIN,
+                status: "ACTIVE",
+                needPasswordChange: false
+            },
+            create: {
+                email: superAdminEmail,
+                password: hashedPassword,
+                role: client_1.UserRole.SUPER_ADMIN,
+                status: "ACTIVE",
+                needPasswordChange: false
             }
         });
-        console.log("Super Admin Created Successfully!", superAdminData);
+        console.log("Super admin is synced with environment configuration.", superAdminData.email);
     }
     catch (err) {
         console.error(err);
-    }
-    finally {
-        yield prisma_1.default.$disconnect();
     }
 });
 exports.default = seedSuperAdmin;

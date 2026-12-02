@@ -46,6 +46,12 @@ const insertIntoDB = (user, payload) => __awaiter(void 0, void 0, void 0, functi
 const getMySchedule = (filters, options, user) => __awaiter(void 0, void 0, void 0, function* () {
     const { limit, page, skip } = paginationHelper_1.paginationHelper.calculatePagination(options);
     const { startDate, endDate } = filters, filterData = __rest(filters, ["startDate", "endDate"]);
+    if (!user) {
+        throw new ApiError_1.default(http_status_1.default.UNAUTHORIZED, 'Authentication required');
+    }
+    const doctorData = yield prisma_1.default.doctor.findUniqueOrThrow({
+        where: { email: user.email }
+    });
     const andConditions = [];
     if (startDate && endDate) {
         andConditions.push({
@@ -85,9 +91,12 @@ const getMySchedule = (filters, options, user) => __awaiter(void 0, void 0, void
             }),
         });
     }
-    const whereConditions = andConditions.length > 0 ? { AND: andConditions } : {};
+    const whereConditions = {
+        AND: [{ doctorId: doctorData.id }, ...andConditions],
+    };
     const result = yield prisma_1.default.doctorSchedules.findMany({
         where: whereConditions,
+        include: { schedule: true },
         skip,
         take: limit,
         orderBy: options.sortBy && options.sortOrder

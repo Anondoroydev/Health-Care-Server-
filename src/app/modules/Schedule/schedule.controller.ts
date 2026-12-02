@@ -34,7 +34,7 @@ const getAllFromDB = catchAsync(async (req: Request & { user?: IAuthUser }, res:
 });
 
 const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = await ScheduleService.getByIdFromDB(id);
     sendResponse(res, {
         statusCode: httpStatus.OK,
@@ -45,7 +45,7 @@ const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = await ScheduleService.deleteFromDB(id);
     sendResponse(res, {
         statusCode: httpStatus.OK,

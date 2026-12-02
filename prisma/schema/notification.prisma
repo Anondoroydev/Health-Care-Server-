@@ -1,0 +1,25 @@
+model Notification {
+  id        String   @id @default(uuid())
+  userEmail String
+  title     String
+  message   String
+  type      String   @default("GENERAL")
+  data      Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userEmail, isRead, createdAt])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userEmail String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userEmail])
+  @@map("push_subscriptions")
+}

@@ -51,7 +51,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const changeAppointmentStatus = catchAsync(async (req: Request & { user?: IAuthUser }, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { status } = req.body;
     const user = req.user;
 
@@ -79,7 +79,7 @@ const createAppointmentWithPayLater = catchAsync(async (req: Request & { user?: 
 
 const initiatePayment = catchAsync(async (req: Request & { user?: IAuthUser }, res: Response) => {
     const user = req.user;
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const result = await AppointmentService.initiatePaymentForAppointment(id, user as IAuthUser);
 

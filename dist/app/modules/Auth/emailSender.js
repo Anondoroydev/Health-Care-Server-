@@ -24,8 +24,8 @@ const emailSender = (email, html) => __awaiter(void 0, void 0, void 0, function*
             pass: config_1.default.emailSender.app_pass,
         },
         tls: {
-            rejectUnauthorized: false
-        }
+            rejectUnauthorized: false,
+        },
     });
     const info = yield transporter.sendMail({
         from: '"PH Health Care" <shafayat.ph@gmail.com>', // sender address

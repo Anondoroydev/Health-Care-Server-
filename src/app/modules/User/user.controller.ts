@@ -58,7 +58,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const changeProfileStatus = catchAsync(async (req: Request, res: Response) => {
 
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = await userService.changeProfileStatus(id, req.body)
 
     sendResponse(res, {

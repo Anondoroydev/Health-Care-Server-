@@ -1,5 +1,7 @@
 allowBuilds:
+  '@parcel/watcher': set this to true or false
   '@prisma/engines': false
+  '@scarf/scarf': set this to true or false
   prisma: false
 ignoredBuiltDependencies:
   - '@prisma/engines'

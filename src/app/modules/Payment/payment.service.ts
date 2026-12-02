@@ -1,6 +1,7 @@
 import { PaymentStatus } from '@prisma/client';
 import Stripe from 'stripe';
 import prisma from '../../../shared/prisma';
+import { stripe } from '../../../helpers/stripe';
 
 const handleStripeWebhookEvent = async (event: Stripe.Event) => {
     // Check if event has already been processed (idempotency)
@@ -54,7 +55,7 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
                     },
                     data: {
                         status: session.payment_status === "paid" ? PaymentStatus.PAID : PaymentStatus.UNPAID,
-                        paymentGatewayData: session,
+                        paymentGatewayData: JSON.parse(JSON.stringify(session)),
                         stripeEventId: event.id // Store event ID for idempotency
                     }
                 });
@@ -84,6 +85,40 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
     return { message: "Webhook processed successfully" };
 };
 
+const reconcileCheckoutSession = async (sessionId: string) => {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status !== 'paid') {
+        return { reconciled: false, status: session.payment_status };
+    }
+
+    const appointmentId = session.metadata?.appointmentId;
+    const paymentId = session.metadata?.paymentId;
+
+    if (!appointmentId || !paymentId) {
+        throw new Error('Checkout session metadata is missing');
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.appointment.update({
+            where: { id: appointmentId },
+            data: { paymentStatus: PaymentStatus.PAID }
+        });
+
+        await tx.payment.update({
+            where: { id: paymentId },
+            data: {
+                status: PaymentStatus.PAID,
+                paymentGatewayData: JSON.parse(JSON.stringify(session)),
+                stripeEventId: session.id
+            }
+        });
+    });
+
+    return { reconciled: true, status: 'paid', appointmentId };
+};
+
 export const PaymentService = {
-    handleStripeWebhookEvent
+    handleStripeWebhookEvent,
+    reconcileCheckoutSession
 }

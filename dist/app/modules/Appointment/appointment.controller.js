@@ -55,7 +55,7 @@ const getAllFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
     });
 }));
 const changeAppointmentStatus = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { status } = req.body;
     const user = req.user;
     const result = yield appointment_service_1.AppointmentService.updateAppointmentStatus(id, status, user);
@@ -78,7 +78,7 @@ const createAppointmentWithPayLater = (0, catchAsync_1.default)((req, res) => __
 }));
 const initiatePayment = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = yield appointment_service_1.AppointmentService.initiatePaymentForAppointment(id, user);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,

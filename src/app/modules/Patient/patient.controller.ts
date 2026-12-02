@@ -23,7 +23,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 
-  const { id } = req.params;
+  const id = String(req.params.id);
   const result = await PatientService.getByIdFromDB(id);
 
   sendResponse(res, {
@@ -35,7 +35,7 @@ const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateIntoDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const result = await PatientService.updateIntoDB(id, req.body);
 
   sendResponse(res, {
@@ -47,7 +47,7 @@ const updateIntoDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const result = await PatientService.deleteFromDB(id);
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -59,7 +59,7 @@ const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
 
 
 const softDelete = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const result = await PatientService.softDelete(id);
   sendResponse(res, {
     statusCode: httpStatus.OK,

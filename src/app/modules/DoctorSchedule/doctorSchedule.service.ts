@@ -36,6 +36,10 @@ const getMySchedule = async (
 ) => {
     const { limit, page, skip } = paginationHelper.calculatePagination(options);
     const { startDate, endDate, ...filterData } = filters;
+    if (!user) {
+        throw new ApiError(httpStatus.UNAUTHORIZED, 'Authentication required');
+    }
+
     const doctorData = await prisma.doctor.findUniqueOrThrow({
         where: { email: user.email }
     });

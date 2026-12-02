@@ -1,9 +1,19 @@
 import { Specialties } from "@prisma/client";
+import httpStatus from "http-status";
+import ApiError from "../../errors/ApiError";
 import { Request } from "express";
 import { fileUploader } from "../../../helpers/fileUploader";
 import prisma from "../../../shared/prisma";
 
 const inserIntoDB = async (req: Request) => {
+
+    const existingSpecialty = await prisma.specialties.findFirst({
+        where: { title: { equals: req.body.title, mode: "insensitive" } }
+    });
+
+    if (existingSpecialty) {
+        throw new ApiError(httpStatus.CONFLICT, `Specialty "${req.body.title}" already exists`);
+    }
 
     const file = req.file;
 
@@ -13,7 +23,10 @@ const inserIntoDB = async (req: Request) => {
     }
 
     const result = await prisma.specialties.create({
-        data: req.body
+        data: {
+            title: req.body.title,
+            ...(req.body.icon ? { icon: req.body.icon } : {})
+        }
     });
 
     return result;

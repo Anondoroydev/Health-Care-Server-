@@ -99,7 +99,7 @@ const createAppointment = (user, payload) => __awaiter(void 0, void 0, void 0, f
                 appointmentId: appointmentData.id,
                 paymentId: paymentData.id
             },
-            success_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success`,
+            success_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/dashboard/my-appointments`,
         });
         return { paymentUrl: session.url };
@@ -427,7 +427,7 @@ const initiatePaymentForAppointment = (appointmentId, user) => __awaiter(void 0,
             appointmentId: appointment.id,
             paymentId: appointment.payment.id
         },
-        success_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success`,
+        success_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/dashboard/my-appointments`,
     });
     return { paymentUrl: session.url };

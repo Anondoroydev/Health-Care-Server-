@@ -1,5 +1,6 @@
 import { UserStatus } from "@prisma/client";
 import * as bcrypt from 'bcryptjs';
+import speakeasy from 'speakeasy';
 import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
@@ -10,7 +11,8 @@ import emailSender from "./emailSender";
 
 const loginUser = async (payload: {
     email: string,
-    password: string
+    password: string,
+    mfaToken?: string
 }) => {
     const userData = await prisma.user.findUniqueOrThrow({
         where: {
@@ -24,6 +26,19 @@ const loginUser = async (payload: {
     if (!isCorrectPassword) {
         throw new Error("Password incorrect!")
     }
+
+    if (userData.mfaEnabled) {
+        const verified = Boolean(userData.mfaSecret && speakeasy.totp.verify({
+            secret: userData.mfaSecret,
+            encoding: 'base32',
+            token: payload.mfaToken || '',
+            window: 1
+        }));
+        if (!verified) {
+            throw new ApiError(httpStatus.UNAUTHORIZED, 'Valid MFA token required');
+        }
+    }
+
     const accessToken = jwtHelpers.generateToken({
         email: userData.email,
         role: userData.role
