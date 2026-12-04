@@ -42,12 +42,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 
-cron.schedule('*/5 * * * *', () => {
+cron.schedule('*/5 * * * *', async () => {
+    console.log("🔄 Running unpaid appointment cleanup at", new Date().toISOString());
     try {
-        console.log("🔄 Running unpaid appointment cleanup at", new Date().toISOString());
-        AppointmentService.cancelUnpaidAppointments();
+        await AppointmentService.cancelUnpaidAppointments();
     } catch (err) {
-        console.error("❌ Cron job error:", err);
+        console.error("❌ Unpaid appointment cleanup failed:", err);
     }
 });
 

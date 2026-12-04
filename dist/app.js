@@ -1,4 +1,13 @@
 "use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -37,15 +46,15 @@ app.get('/api-docs.json', (req, res) => res.json(swagger_1.swaggerSpec));
 //parser
 app.use(express_1.default.json());
 app.use(express_1.default.urlencoded({ extended: true }));
-node_cron_1.default.schedule('*/5 * * * *', () => {
+node_cron_1.default.schedule('*/5 * * * *', () => __awaiter(void 0, void 0, void 0, function* () {
+    console.log("🔄 Running unpaid appointment cleanup at", new Date().toISOString());
     try {
-        console.log("🔄 Running unpaid appointment cleanup at", new Date().toISOString());
-        appointment_service_1.AppointmentService.cancelUnpaidAppointments();
+        yield appointment_service_1.AppointmentService.cancelUnpaidAppointments();
     }
     catch (err) {
-        console.error("❌ Cron job error:", err);
+        console.error("❌ Unpaid appointment cleanup failed:", err);
     }
-});
+}));
 app.get('/', (req, res) => {
     res.send({
         Message: "Ph health care server.."
