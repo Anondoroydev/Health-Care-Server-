@@ -32,7 +32,7 @@ const getAllFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
     });
 }));
 const getByIdFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = yield doctor_service_1.DoctorService.getByIdFromDB(id);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
@@ -42,7 +42,7 @@ const getByIdFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
     });
 }));
 const updateIntoDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = yield doctor_service_1.DoctorService.updateIntoDB(id, req.body);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
@@ -52,7 +52,7 @@ const updateIntoDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
     });
 }));
 const deleteFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = yield doctor_service_1.DoctorService.deleteFromDB(id);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
@@ -62,7 +62,7 @@ const deleteFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
     });
 }));
 const softDelete = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = yield doctor_service_1.DoctorService.softDelete(id);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
@@ -75,16 +75,16 @@ const getAiSuggestion = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
     const { symptoms } = req.body;
     // Basic validation
     if (!symptoms || typeof symptoms !== 'string' || symptoms.trim().length < 5) {
-        res.status(http_status_1.default.BAD_REQUEST).json({
+        return res.status(http_status_1.default.BAD_REQUEST).json({
             success: false,
-            message: 'Please provide valid symptoms for doctor suggestion.',
+            message: 'Please provide valid symptoms for doctor suggestion (minimum 5 characters).',
         });
     }
     const result = yield doctor_service_1.DoctorService.getAISuggestion({ symptoms: symptoms.trim() });
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
-        message: 'Doctor suggestion retrieval successfully',
+        message: 'AI doctor suggestions retrieved successfully',
         data: result,
     });
 }));

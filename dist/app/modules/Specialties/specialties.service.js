@@ -13,16 +13,24 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpecialtiesService = void 0;
+const http_status_1 = __importDefault(require("http-status"));
+const ApiError_1 = __importDefault(require("../../errors/ApiError"));
 const fileUploader_1 = require("../../../helpers/fileUploader");
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const inserIntoDB = (req) => __awaiter(void 0, void 0, void 0, function* () {
+    const existingSpecialty = yield prisma_1.default.specialties.findFirst({
+        where: { title: { equals: req.body.title, mode: "insensitive" } }
+    });
+    if (existingSpecialty) {
+        throw new ApiError_1.default(http_status_1.default.CONFLICT, `Specialty "${req.body.title}" already exists`);
+    }
     const file = req.file;
     if (file) {
         const uploadToCloudinary = yield fileUploader_1.fileUploader.uploadToCloudinary(file);
         req.body.icon = uploadToCloudinary === null || uploadToCloudinary === void 0 ? void 0 : uploadToCloudinary.secure_url;
     }
     const result = yield prisma_1.default.specialties.create({
-        data: req.body
+        data: Object.assign({ title: req.body.title }, (req.body.icon ? { icon: req.body.icon } : {}))
     });
     return result;
 });

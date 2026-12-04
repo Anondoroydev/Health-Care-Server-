@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentService = void 0;
 const client_1 = require("@prisma/client");
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
+const stripe_1 = require("../../../helpers/stripe");
 const handleStripeWebhookEvent = (event) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     // Check if event has already been processed (idempotency)
@@ -60,7 +61,7 @@ const handleStripeWebhookEvent = (event) => __awaiter(void 0, void 0, void 0, fu
                     },
                     data: {
                         status: session.payment_status === "paid" ? client_1.PaymentStatus.PAID : client_1.PaymentStatus.UNPAID,
-                        paymentGatewayData: session,
+                        paymentGatewayData: JSON.parse(JSON.stringify(session)),
                         stripeEventId: event.id // Store event ID for idempotency
                     }
                 });
@@ -84,6 +85,34 @@ const handleStripeWebhookEvent = (event) => __awaiter(void 0, void 0, void 0, fu
     }
     return { message: "Webhook processed successfully" };
 });
+const reconcileCheckoutSession = (sessionId) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b;
+    const session = yield stripe_1.stripe.checkout.sessions.retrieve(sessionId);
+    if (session.payment_status !== 'paid') {
+        return { reconciled: false, status: session.payment_status };
+    }
+    const appointmentId = (_a = session.metadata) === null || _a === void 0 ? void 0 : _a.appointmentId;
+    const paymentId = (_b = session.metadata) === null || _b === void 0 ? void 0 : _b.paymentId;
+    if (!appointmentId || !paymentId) {
+        throw new Error('Checkout session metadata is missing');
+    }
+    yield prisma_1.default.$transaction((tx) => __awaiter(void 0, void 0, void 0, function* () {
+        yield tx.appointment.update({
+            where: { id: appointmentId },
+            data: { paymentStatus: client_1.PaymentStatus.PAID }
+        });
+        yield tx.payment.update({
+            where: { id: paymentId },
+            data: {
+                status: client_1.PaymentStatus.PAID,
+                paymentGatewayData: JSON.parse(JSON.stringify(session)),
+                stripeEventId: session.id
+            }
+        });
+    }));
+    return { reconciled: true, status: 'paid', appointmentId };
+});
 exports.PaymentService = {
-    handleStripeWebhookEvent
+    handleStripeWebhookEvent,
+    reconcileCheckoutSession
 };

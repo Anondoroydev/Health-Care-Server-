@@ -1,4 +1,5 @@
-import { Server } from 'http';
+import { createServer, Server } from 'http';
+import { Server as SocketServer } from 'socket.io';
 import app from './app';
 import seedSuperAdmin from './helpers/seed';
 import config from './config';
@@ -13,7 +14,28 @@ async function bootstrap() {
         await seedSuperAdmin();
 
         // Start the server
-        server = app.listen(config.port, () => {
+        server = createServer(app);
+        const io = new SocketServer(server, {
+            cors: {
+                origin: process.env.CORS_ORIGINS?.split(',').filter(Boolean) || ['http://localhost:3000', 'http://localhost:3001'],
+                credentials: true
+            }
+        });
+
+        io.on('connection', socket => {
+            const email = socket.handshake.auth?.email as string | undefined;
+            if (email) socket.join(`user:${email}`);
+
+            socket.on('chat:send', payload => {
+                if (payload?.recipientEmail) {
+                    io.to(`user:${payload.recipientEmail}`).emit('chat:message', payload);
+                }
+            });
+
+            socket.on('disconnect', () => undefined);
+        });
+
+        server.listen(config.port, () => {
             console.log(`🚀 Server is running on http://localhost:${config.port}`);
         });
 

@@ -50,39 +50,55 @@ const bcrypt = __importStar(require("bcryptjs"));
 const config_1 = __importDefault(require("../config"));
 const prisma_1 = __importDefault(require("../shared/prisma"));
 const seedSuperAdmin = () => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const isExistSuperAdmin = yield prisma_1.default.user.findFirst({
-            where: {
-                role: client_1.UserRole.ADMIN
-            }
-        });
-        if (isExistSuperAdmin) {
-            console.log("Super admin already exists!");
-            return;
-        }
-        ;
-        const hashedPassword = yield bcrypt.hash("123456", Number(config_1.default.salt_round));
-        const superAdminData = yield prisma_1.default.user.create({
-            data: {
-                email: "admin@gmail.com",
+    var _a, _b, _c;
+    const superAdminEmail = (_a = process.env.SUPER_ADMIN_EMAIL) === null || _a === void 0 ? void 0 : _a.trim();
+    const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+    const superAdminName = (_b = process.env.SUPER_ADMIN_NAME) === null || _b === void 0 ? void 0 : _b.trim();
+    const superAdminContactNumber = (_c = process.env.SUPER_ADMIN_CONTACT_NUMBER) === null || _c === void 0 ? void 0 : _c.trim();
+    if (!superAdminEmail ||
+        !superAdminPassword ||
+        !superAdminName ||
+        !superAdminContactNumber) {
+        const missingVariables = [
+            !superAdminEmail && "SUPER_ADMIN_EMAIL",
+            !superAdminPassword && "SUPER_ADMIN_PASSWORD",
+            !superAdminName && "SUPER_ADMIN_NAME",
+            !superAdminContactNumber && "SUPER_ADMIN_CONTACT_NUMBER",
+        ].filter((variable) => Boolean(variable));
+        throw new Error(`Missing required super admin environment variables: ${missingVariables.join(", ")}`);
+    }
+    const hashedPassword = yield bcrypt.hash(superAdminPassword, Number(config_1.default.salt_round));
+    yield prisma_1.default.$transaction((transactionClient) => __awaiter(void 0, void 0, void 0, function* () {
+        yield transactionClient.user.upsert({
+            where: { email: superAdminEmail },
+            update: {
                 password: hashedPassword,
-                role: client_1.UserRole.ADMIN,
-                admin: {
-                    create: {
-                        name: "Admin",
-                        //email: "super@admin.com",
-                        contactNumber: "01234567890"
-                    }
-                }
-            }
+                role: client_1.UserRole.SUPER_ADMIN,
+                status: client_1.UserStatus.ACTIVE,
+                needPasswordChange: false,
+            },
+            create: {
+                email: superAdminEmail,
+                password: hashedPassword,
+                role: client_1.UserRole.SUPER_ADMIN,
+                status: client_1.UserStatus.ACTIVE,
+                needPasswordChange: false,
+            },
         });
-        console.log("Super Admin Created Successfully!", superAdminData);
-    }
-    catch (err) {
-        console.error(err);
-    }
-    finally {
-        yield prisma_1.default.$disconnect();
-    }
+        yield transactionClient.admin.upsert({
+            where: { email: superAdminEmail },
+            update: {
+                name: superAdminName,
+                contactNumber: superAdminContactNumber,
+                isDeleted: false,
+            },
+            create: {
+                email: superAdminEmail,
+                name: superAdminName,
+                contactNumber: superAdminContactNumber,
+            },
+        });
+    }));
+    console.log("Super admin user and admin profile are synced.");
 });
 exports.default = seedSuperAdmin;

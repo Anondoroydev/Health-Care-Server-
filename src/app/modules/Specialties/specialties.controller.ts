@@ -9,7 +9,7 @@ const insertIntoDB = catchAsync(async (req: Request, res: Response) => {
     const result = await SpecialtiesService.inserIntoDB(req);
 
     sendResponse(res, {
-        statusCode: httpStatus.OK,
+        statusCode: httpStatus.CREATED,
         success: true,
         message: "Specialties created successfully!",
         data: result
@@ -29,7 +29,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = await SpecialtiesService.deleteFromDB(id);
     sendResponse(res, {
         statusCode: httpStatus.OK,

@@ -13,6 +13,10 @@ import { ReviewRoutes } from '../modules/Review/review.routes';
 import { ScheduleRoutes } from '../modules/Schedule/schedule.routes';
 import { SpecialtiesRoutes } from '../modules/Specialties/specialties.routes';
 import { userRoutes } from '../modules/User/user.routes';
+import { NotificationRoutes } from '../modules/Notification/notification.routes';
+import { ChatRoutes } from '../modules/Chat/chat.routes';
+import { MfaRoutes } from '../modules/Mfa/mfa.routes';
+import { VideoRoutes } from '../modules/Video/video.routes';
 
 const router = express.Router();
 
@@ -72,6 +76,22 @@ const moduleRoutes = [
     {
         path: '/meta',
         route: MetaRoutes
+    },
+    {
+        path: '/notifications',
+        route: NotificationRoutes
+    },
+    {
+        path: '/chat',
+        route: ChatRoutes
+    },
+    {
+        path: '/mfa',
+        route: MfaRoutes
+    },
+    {
+        path: '/video',
+        route: VideoRoutes
     }
 ];
 

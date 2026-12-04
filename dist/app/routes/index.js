@@ -18,6 +18,10 @@ const review_routes_1 = require("../modules/Review/review.routes");
 const schedule_routes_1 = require("../modules/Schedule/schedule.routes");
 const specialties_routes_1 = require("../modules/Specialties/specialties.routes");
 const user_routes_1 = require("../modules/User/user.routes");
+const notification_routes_1 = require("../modules/Notification/notification.routes");
+const chat_routes_1 = require("../modules/Chat/chat.routes");
+const mfa_routes_1 = require("../modules/Mfa/mfa.routes");
+const video_routes_1 = require("../modules/Video/video.routes");
 const router = express_1.default.Router();
 router.use(rateLimiter_1.apiLimiter); // Apply to all routes
 const moduleRoutes = [
@@ -72,6 +76,22 @@ const moduleRoutes = [
     {
         path: '/meta',
         route: meta_routes_1.MetaRoutes
+    },
+    {
+        path: '/notifications',
+        route: notification_routes_1.NotificationRoutes
+    },
+    {
+        path: '/chat',
+        route: chat_routes_1.ChatRoutes
+    },
+    {
+        path: '/mfa',
+        route: mfa_routes_1.MfaRoutes
+    },
+    {
+        path: '/video',
+        route: video_routes_1.VideoRoutes
     }
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));

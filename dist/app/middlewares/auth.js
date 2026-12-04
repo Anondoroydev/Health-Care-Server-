@@ -18,9 +18,17 @@ const jwtHelpers_1 = require("../../helpers/jwtHelpers");
 const ApiError_1 = __importDefault(require("../errors/ApiError"));
 const auth = (...roles) => {
     return (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+        var _a;
         try {
-            const token = req.headers.authorization || req.cookies.accessToken;
-            console.log({ token });
+            const authHeader = req.headers.authorization;
+            let token;
+            if (authHeader && authHeader.startsWith("Bearer ")) {
+                token = authHeader.split(" ")[1];
+            }
+            else {
+                token = (_a = req.cookies) === null || _a === void 0 ? void 0 : _a.accessToken;
+            }
+            console.log({ token }, "from auth guard");
             if (!token) {
                 throw new ApiError_1.default(http_status_1.default.UNAUTHORIZED, "You are not authorized!");
             }

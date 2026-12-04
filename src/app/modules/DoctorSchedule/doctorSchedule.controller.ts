@@ -38,7 +38,7 @@ const getMySchedule = catchAsync(async (req: Request & { user?: IAuthUser }, res
 const deleteFromDB = catchAsync(async (req: Request & { user?: IAuthUser }, res: Response) => {
 
     const user = req.user;
-    const { id } = req.params;
+    const id = String(req.params.id);
     const result = await DoctorScheduleService.deleteFromDB(user as IAuthUser, id);
 
     sendResponse(res, {
