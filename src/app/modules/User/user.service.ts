@@ -5,6 +5,8 @@ import config from "../../../config";
 import { fileUploader } from "../../../helpers/fileUploader";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import prisma from "../../../shared/prisma";
+import httpStatus from "http-status";
+import ApiError from "../../errors/ApiError";
 import { IAuthUser } from "../../interfaces/common";
 import { IPaginationOptions } from "../../interfaces/pagination";
 import { userSearchAbleFields } from "./user.constant";
@@ -377,12 +379,40 @@ const updateMyProfie = async (user: IAuthUser, req: Request) => {
     let profileInfo;
 
     if (userInfo.role === UserRole.SUPER_ADMIN) {
-        profileInfo = await prisma.admin.update({
-            where: {
-                email: userInfo.email
-            },
-            data: req.body
-        })
+        const adminProfile = await prisma.admin.findUnique({
+            where: { email: userInfo.email },
+            select: { id: true },
+        });
+
+        if (adminProfile) {
+            profileInfo = await prisma.admin.update({
+                where: { email: userInfo.email },
+                data: req.body,
+            });
+        } else {
+            const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+            const contactNumber = typeof req.body.contactNumber === "string" ? req.body.contactNumber.trim() : "";
+
+            if (!name || !contactNumber) {
+                throw new ApiError(
+                    httpStatus.BAD_REQUEST,
+                    "Name and contact number are required to create your profile."
+                );
+            }
+
+            profileInfo = await prisma.admin.upsert({
+                where: { email: userInfo.email },
+                update: req.body,
+                create: {
+                    email: userInfo.email,
+                    name,
+                    contactNumber,
+                    ...(typeof req.body.profilePhoto === "string"
+                        ? { profilePhoto: req.body.profilePhoto }
+                        : {}),
+                },
+            });
+        }
     }
     else if (userInfo.role === UserRole.ADMIN) {
         profileInfo = await prisma.admin.update({

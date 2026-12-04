@@ -63,6 +63,8 @@ const config_1 = __importDefault(require("../../../config"));
 const fileUploader_1 = require("../../../helpers/fileUploader");
 const paginationHelper_1 = require("../../../helpers/paginationHelper");
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
+const http_status_1 = __importDefault(require("http-status"));
+const ApiError_1 = __importDefault(require("../../errors/ApiError"));
 const user_constant_1 = require("./user.constant");
 const createAdmin = (req) => __awaiter(void 0, void 0, void 0, function* () {
     const file = req.file;
@@ -376,12 +378,31 @@ const updateMyProfie = (user, req) => __awaiter(void 0, void 0, void 0, function
     }
     let profileInfo;
     if (userInfo.role === client_1.UserRole.SUPER_ADMIN) {
-        profileInfo = yield prisma_1.default.admin.update({
-            where: {
-                email: userInfo.email
-            },
-            data: req.body
+        const adminProfile = yield prisma_1.default.admin.findUnique({
+            where: { email: userInfo.email },
+            select: { id: true },
         });
+        if (adminProfile) {
+            profileInfo = yield prisma_1.default.admin.update({
+                where: { email: userInfo.email },
+                data: req.body,
+            });
+        }
+        else {
+            const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+            const contactNumber = typeof req.body.contactNumber === "string" ? req.body.contactNumber.trim() : "";
+            if (!name || !contactNumber) {
+                throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, "Name and contact number are required to create your profile.");
+            }
+            profileInfo = yield prisma_1.default.admin.upsert({
+                where: { email: userInfo.email },
+                update: req.body,
+                create: Object.assign({ email: userInfo.email, name,
+                    contactNumber }, (typeof req.body.profilePhoto === "string"
+                    ? { profilePhoto: req.body.profilePhoto }
+                    : {})),
+            });
+        }
     }
     else if (userInfo.role === client_1.UserRole.ADMIN) {
         profileInfo = yield prisma_1.default.admin.update({
